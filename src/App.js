@@ -12,6 +12,7 @@ export default function App() {
       return;
     }
     try {
+      // eslint-disable-next-line no-new-func
       const raw = Function('"use strict"; return (' + input + ")")();
       setResult(String(raw));
       setInput(String(raw));
