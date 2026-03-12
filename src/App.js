@@ -1,181 +1,155 @@
 import { useState } from "react";
 
-const buttons = [
-  "7", "8", "9", "/",
-  "4", "5", "6", "*",
-  "1", "2", "3", "-",
-  "C", "0", "=", "+"
-];
+export default function App() {
+  const [input, setInput] = useState("");
+  const [result, setResult] = useState("");
 
-export default function Calculator() {
-  const [expression, setExpression] = useState("");
-  const [result, setResult] = useState(null);
+  const append = (val) => setInput((prev) => prev + val);
 
-  const handleButton = (val) => {
-    if (val === "C") {
-      setExpression("");
-      setResult(null);
-    } else if (val === "=") {
-      try {
-        if (expression === "") {
-          setResult("Error");
-        } else {
-          // eslint-disable-next-line no-eval
-          const evalResult = Function('"use strict"; return (' + expression + ")")();
-          setResult(evalResult);
-        }
-      } catch {
-        setResult("Error");
-      }
-    } else {
-      setResult(null);
-      setExpression((prev) => prev + val);
+  const calculate = () => {
+    if (!input) {
+      setResult("Error");
+      return;
+    }
+    try {
+      const raw = Function('"use strict"; return (' + input + ")")();
+      setResult(String(raw));
+      setInput(String(raw));
+    } catch {
+      setResult("Error");
     }
   };
 
-  const displayValue = result !== null ? String(result) : expression;
+  const clear = () => {
+    setInput("");
+    setResult("");
+  };
 
-  const isOperator = (b) => ["/", "*", "-", "+"].includes(b);
+  const styles = {
+    body: {
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      minHeight: "100vh",
+      backgroundColor: "#f0f0f0",
+      fontFamily: "Arial, sans-serif",
+    },
+    calculator: {
+      backgroundColor: "#fff",
+      borderRadius: "10px",
+      boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
+      padding: "20px",
+      width: "280px",
+    },
+    input: {
+      width: "100%",
+      padding: "10px 12px",
+      fontSize: "18px",
+      textAlign: "right",
+      border: "1px solid #ccc",
+      borderRadius: "6px",
+      marginBottom: "8px",
+      outline: "none",
+      boxSizing: "border-box",
+      backgroundColor: "#fafafa",
+      color: "#333",
+    },
+    result: {
+      textAlign: "right",
+      fontSize: "22px",
+      fontWeight: "bold",
+      color: "#222",
+      minHeight: "32px",
+      marginBottom: "14px",
+      padding: "0 4px",
+    },
+    grid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(4, 1fr)",
+      gap: "8px",
+    },
+    btn: {
+      padding: "16px 0",
+      fontSize: "16px",
+      borderRadius: "6px",
+      border: "1px solid #ddd",
+      backgroundColor: "#f9f9f9",
+      cursor: "pointer",
+      color: "#333",
+    },
+    btnOperator: {
+      padding: "16px 0",
+      fontSize: "16px",
+      borderRadius: "6px",
+      border: "1px solid #ddd",
+      backgroundColor: "#e8f0fe",
+      cursor: "pointer",
+      color: "#1a73e8",
+      fontWeight: "bold",
+    },
+    btnClear: {
+      padding: "16px 0",
+      fontSize: "16px",
+      borderRadius: "6px",
+      border: "1px solid #ddd",
+      backgroundColor: "#fdecea",
+      cursor: "pointer",
+      color: "#d93025",
+      fontWeight: "bold",
+    },
+    btnEquals: {
+      padding: "16px 0",
+      fontSize: "18px",
+      borderRadius: "6px",
+      border: "none",
+      backgroundColor: "#1a73e8",
+      cursor: "pointer",
+      color: "#fff",
+      fontWeight: "bold",
+    },
+  };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <div style={styles.brand}>CALC</div>
-
-        {/* Input field — required by spec */}
+    <div style={styles.body}>
+      <div style={styles.calculator}>
+        {/* Input field */}
         <input
+          id="inputField"
           type="text"
-          readOnly
-          value={displayValue}
           style={styles.input}
+          value={input}
+          placeholder="0"
+          readOnly
         />
 
-        {/* Result display div — required by spec */}
-        <div style={styles.resultDiv}>
-          {result !== null ? result : ""}
+        {/* Result display */}
+        <div id="result" style={styles.result}>
+          {result}
         </div>
 
+        {/* Buttons */}
         <div style={styles.grid}>
-          {buttons.map((btn) => {
-            const isOp = isOperator(btn);
-            const isEq = btn === "=";
-            const isClear = btn === "C";
-            return (
-              <button
-                key={btn}
-                onClick={() => handleButton(btn)}
-                style={{
-                  ...styles.btn,
-                  ...(isOp ? styles.btnOp : {}),
-                  ...(isEq ? styles.btnEq : {}),
-                  ...(isClear ? styles.btnClear : {}),
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                  e.currentTarget.style.filter = "brightness(1.15)";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.filter = "brightness(1)";
-                }}
-                onMouseDown={e => {
-                  e.currentTarget.style.transform = "translateY(1px)";
-                }}
-                onMouseUp={e => {
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-              >
-                {btn}
-              </button>
-            );
-          })}
+          <button style={styles.btnClear}  onClick={clear}>C</button>
+          <button style={styles.btnOperator} onClick={() => append("/")}>/</button>
+          <button style={styles.btnOperator} onClick={() => append("*")}>*</button>
+          <button style={styles.btnOperator} onClick={() => append("-")}>-</button>
+
+          <button style={styles.btn} onClick={() => append("7")}>7</button>
+          <button style={styles.btn} onClick={() => append("8")}>8</button>
+          <button style={styles.btn} onClick={() => append("9")}>9</button>
+          <button style={styles.btnOperator} onClick={() => append("+")}>+</button>
+
+          <button style={styles.btn} onClick={() => append("4")}>4</button>
+          <button style={styles.btn} onClick={() => append("5")}>5</button>
+          <button style={styles.btn} onClick={() => append("6")}>6</button>
+          <button style={styles.btn} onClick={() => append("1")}>1</button>
+
+          <button style={styles.btn} onClick={() => append("2")}>2</button>
+          <button style={styles.btn} onClick={() => append("3")}>3</button>
+          <button style={styles.btn} onClick={() => append("0")}>0</button>
+          <button style={styles.btnEquals} onClick={calculate}>=</button>
         </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "linear-gradient(135deg, #0f0c29, #302b63, #24243e)",
-    fontFamily: "'Courier New', Courier, monospace",
-  },
-  card: {
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.12)",
-    borderRadius: "20px",
-    padding: "28px 24px",
-    width: "300px",
-    boxShadow: "0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)",
-    backdropFilter: "blur(12px)",
-  },
-  brand: {
-    textAlign: "center",
-    color: "rgba(255,255,255,0.3)",
-    fontSize: "11px",
-    letterSpacing: "6px",
-    marginBottom: "16px",
-    fontWeight: "bold",
-  },
-  input: {
-    width: "100%",
-    background: "rgba(0,0,0,0.4)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "10px",
-    color: "#fff",
-    fontSize: "22px",
-    textAlign: "right",
-    padding: "12px 14px",
-    boxSizing: "border-box",
-    outline: "none",
-    fontFamily: "'Courier New', Courier, monospace",
-    letterSpacing: "1px",
-    marginBottom: "4px",
-  },
-  resultDiv: {
-    textAlign: "right",
-    color: "rgba(100,220,180,0.85)",
-    fontSize: "13px",
-    minHeight: "20px",
-    paddingRight: "4px",
-    marginBottom: "16px",
-    fontFamily: "'Courier New', Courier, monospace",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(4, 1fr)",
-    gap: "10px",
-  },
-  btn: {
-    background: "rgba(255,255,255,0.08)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    color: "#fff",
-    fontSize: "18px",
-    padding: "16px 0",
-    borderRadius: "10px",
-    cursor: "pointer",
-    transition: "transform 0.1s ease, filter 0.1s ease",
-    fontFamily: "'Courier New', Courier, monospace",
-    fontWeight: "bold",
-  },
-  btnOp: {
-    background: "rgba(100,120,255,0.25)",
-    borderColor: "rgba(100,120,255,0.4)",
-    color: "#a0aaff",
-  },
-  btnEq: {
-    background: "linear-gradient(135deg, #00c9a7, #0096ff)",
-    borderColor: "transparent",
-    color: "#fff",
-    boxShadow: "0 4px 15px rgba(0,150,255,0.3)",
-  },
-  btnClear: {
-    background: "rgba(255,80,80,0.2)",
-    borderColor: "rgba(255,80,80,0.4)",
-    color: "#ff8080",
-  },
-};
